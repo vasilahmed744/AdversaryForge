@@ -1,0 +1,41 @@
+# Setup guide
+
+## Prerequisites
+
+- Docker Desktop running locally with Docker Compose v2
+- PowerShell 7+ or Windows PowerShell
+- No external network target, VPN, or corporate system is required
+
+## Start
+
+From the repository root:
+
+```powershell
+Copy-Item .env.example .env
+docker compose --env-file .env -f infra/docker/docker-compose.yml up --build -d
+docker compose --env-file .env -f infra/docker/docker-compose.yml ps
+```
+
+`AF_PUBLIC_PORT` defaults to `8080`; change it in `.env` before starting if the port is occupied. The password in `.env.example` is fictional development-only material. Do not reuse it elsewhere.
+
+## Verify
+
+```powershell
+Invoke-RestMethod http://localhost:8080/health
+Invoke-RestMethod http://localhost:8080/api/company
+docker compose --env-file .env -f infra/docker/docker-compose.yml exec api pytest -q tests
+```
+
+The service list should show `af-nginx`, `af-web`, `af-api`, and `af-db` as `healthy`. The health endpoint returns exactly:
+
+```json
+{"service":"adversaryforge-api","status":"ok"}
+```
+
+## Stop and clean up
+
+```powershell
+docker compose --env-file .env -f infra/docker/docker-compose.yml down
+```
+
+The command preserves `af-postgres-data`. Removing that named volume resets local synthetic data and is intentionally not part of normal operations.

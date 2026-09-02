@@ -1,0 +1,19 @@
+# Environment and local state
+.env
+*.env.local
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker overrides and generated evidence
+docker-compose.override.yml
+reports/screenshots/*
+!reports/screenshots/.gitkeep

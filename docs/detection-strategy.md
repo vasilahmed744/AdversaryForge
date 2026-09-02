@@ -1,0 +1,15 @@
+# Detection strategy
+
+Phase 1 establishes local telemetry sources without claiming a deployed SIEM:
+
+- `af-nginx` writes conventional web access logs to container stdout, including source address, timestamp, request method, path, status, and user agent.
+- `af-api` writes service lifecycle and request errors to container logs through Uvicorn.
+- PostgreSQL writes database lifecycle and connection events to container logs.
+
+The current validation command is:
+
+```powershell
+docker compose --env-file .env -f infra/docker/docker-compose.yml logs --follow nginx api db web
+```
+
+Wazuh collection, alert logic, false-positive handling, response procedures, and MITRE-aligned detections are Phase 7 work. They must be tested with approved lab activity only.

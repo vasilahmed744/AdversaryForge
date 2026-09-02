@@ -1,0 +1,9 @@
+username,display_name,department,role,phase_status
+a.rahman,Aisha Rahman,Engineering,manager,planned-phase-5
+emma.hart,Emma Hart,HR,hr,planned-phase-5
+michael.ross,Michael Ross,Finance,finance,planned-phase-5
+linda.chen,Linda Chen,Engineering,engineer,planned-phase-5
+daniel.price,Daniel Price,IT,it_admin,planned-phase-5
+sarah.miller,Sarah Miller,Research,employee,planned-phase-5
+svc_web,Synthetic Web Service,IT,service_account,planned-phase-5
+svc_backup,Synthetic Backup Service,IT,service_account,planned-phase-5

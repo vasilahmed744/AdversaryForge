@@ -1,0 +1,8 @@
+{
+  "notice": "All values are fictional Phase 1 seed-data examples. The authoritative seed source is infra/docker/api/app/seed.py.",
+  "employees": [
+    {"username": "a.rahman", "department": "Engineering", "title": "Engineering Program Manager"},
+    {"username": "linda.chen", "department": "Engineering", "title": "Robotics Systems Engineer"},
+    {"username": "sarah.miller", "department": "Research", "title": "Research Scientist"}
+  ]
+}

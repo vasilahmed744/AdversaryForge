@@ -1,0 +1,98 @@
+name: adversaryforge
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: af-nginx
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    ports:
+      - "${AF_PUBLIC_PORT:-8080}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - af_dmz
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost/health | grep -q '\"status\":\"ok\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: af-web
+    volumes:
+      - ./web/index.html:/usr/share/nginx/html/index.html:ro
+      - ./web/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - af_dmz
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost/health | grep -q 'healthy'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./api
+    container_name: af-api
+    environment:
+      AF_DATABASE_URL: ${AF_DATABASE_URL:-postgresql+psycopg://af_app:af_dev_only_change_me@db:5432/adversaryforge}
+      AF_API_LOG_LEVEL: ${AF_API_LOG_LEVEL:-info}
+      AF_RUN_STACK_TESTS: "true"
+    volumes:
+      - ./api:/app:ro
+      - ../../tests:/app/tests:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - af_dmz
+      - af_data
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"from urllib.request import urlopen; import sys; sys.exit(0 if urlopen('http://localhost:8000/health').status == 200 else 1)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: af-db
+    environment:
+      POSTGRES_DB: ${AF_POSTGRES_DB:-adversaryforge}
+      POSTGRES_USER: ${AF_POSTGRES_USER:-af_app}
+      POSTGRES_PASSWORD: ${AF_POSTGRES_PASSWORD:-af_dev_only_change_me}
+    volumes:
+      - af_postgres_data:/var/lib/postgresql/data
+      - ./database/00-phase1-schema.sql:/docker-entrypoint-initdb.d/00-phase1-schema.sql:ro
+    networks:
+      - af_data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+networks:
+  af_dmz:
+    name: af-dmz
+    driver: bridge
+  af_data:
+    name: af-data
+    driver: bridge
+    internal: true
+
+volumes:
+  af_postgres_data:
+    name: af-postgres-data

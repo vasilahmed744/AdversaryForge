@@ -1,0 +1,90 @@
+# AdversaryForge
+
+Enterprise Adversary Emulation, Penetration Testing & Purple-Team Validation Lab.
+
+AdversaryForge is designed exclusively for cybersecurity education, authorized security testing, adversary emulation, and defensive research in isolated lab environments.
+
+Do not deploy vulnerable configurations on Internet-facing production infrastructure.
+
+Do not test systems without explicit authorization.
+
+## Phase 1 status
+
+This repository implements **Phase 1 — Foundation only**. It provides a stable, deliberately non-vulnerable public Ferrow Dynamics platform:
+
+- A professional responsive corporate website behind Nginx
+- A FastAPI public API and required `/health` contract
+- PostgreSQL, a persistent named volume, and idempotent synthetic seed data
+- Two Docker networks: a public-facing application network and an internal-only database network
+- Container health checks and safe pytest coverage
+- Architecture, network, threat-model, setup, and operational documentation
+
+Authentication, internal documents, Active Directory, controlled vulnerabilities, attack-path execution, SIEM, and reporting scenarios are intentionally deferred to later phases.
+
+## Quick start
+
+Prerequisites: Docker Desktop with Docker Compose v2. No external systems are contacted.
+
+```powershell
+Copy-Item .env.example .env
+docker compose --env-file .env -f infra/docker/docker-compose.yml up --build -d
+docker compose --env-file .env -f infra/docker/docker-compose.yml ps
+```
+
+Open `http://localhost:8080`, then verify the API:
+
+```powershell
+Invoke-RestMethod http://localhost:8080/health
+Invoke-RestMethod http://localhost:8080/api/company
+```
+
+Expected health response:
+
+```json
+{"service":"adversaryforge-api","status":"ok"}
+```
+
+## Operations
+
+Stop the platform while preserving its seeded PostgreSQL volume:
+
+```powershell
+docker compose --env-file .env -f infra/docker/docker-compose.yml down
+```
+
+View service logs:
+
+```powershell
+docker compose --env-file .env -f infra/docker/docker-compose.yml logs --follow nginx api db web
+```
+
+Run the complete safe test suite against the running Compose stack:
+
+```powershell
+docker compose --env-file .env -f infra/docker/docker-compose.yml exec api pytest -q tests
+```
+
+Run only API/unit tests (without the reverse-proxy checks):
+
+```powershell
+docker compose --env-file .env -f infra/docker/docker-compose.yml exec -e AF_RUN_STACK_TESTS=false api pytest -q tests/test_api.py
+```
+
+More detail is in [the setup guide](docs/setup-guide.md), [architecture](docs/architecture.md), and [troubleshooting guide](docs/troubleshooting.md).
+
+## Safety and scope
+
+All people, systems, assets, documents, and values in this project are fictional. Phase 1 exposes PostgreSQL to no host port and contains no authentication bypasses, secrets exposure, footholds, or offensive tooling. Future exercise scenarios must remain individually feature-gated, validate their isolated lab boundary, and default to secure behaviour.
+
+## Repository map
+
+```text
+infra/docker/              Phase 1 container stack, proxy, web, API, and database init
+docs/                      Architecture and engagement documentation
+applications/              Reserved application ownership boundaries
+infra/active-directory/    Deferred AD design artefacts only
+detections/                Reserved for later detection engineering
+attack-scenarios/          Reserved for approved, gated future scenarios
+reports/                   Reserved for Phase 9 reporting material
+tests/                     Safe unit and local Compose-stack checks
+```

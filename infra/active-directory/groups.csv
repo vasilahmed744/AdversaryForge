@@ -1,0 +1,10 @@
+group_name,description,phase_status
+Engineering-Team,Engineering department access group,planned-phase-5
+Research-Team,Research department access group,planned-phase-5
+Finance-Team,Finance department access group,planned-phase-5
+HR-Team,Human resources access group,planned-phase-5
+IT-Support,IT support access group,planned-phase-5
+Server-Operators,Server operations access group,planned-phase-5
+Backup-Operators,Backup operations access group,planned-phase-5
+Remote-Access,Remote access entitlement group,planned-phase-5
+Application-Admins,Application administration group,planned-phase-5

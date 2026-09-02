@@ -1,0 +1,29 @@
+# Phase 1 architecture
+
+Phase 1 represents the public application edge of Ferrow Dynamics. It is a stable baseline, not an attack scenario.
+
+```text
+Browser (host:8080)
+        |
+        v
+af-nginx (public reverse proxy)
+  |                         |
+  v                         v
+af-web (static portal)   af-api (FastAPI)
+                                |
+                                v
+                         af-db (PostgreSQL)
+```
+
+`af-nginx`, `af-web`, and `af-api` share the `af-dmz` Docker bridge. `af-api` and `af-db` additionally share `af-data`, an internal Docker network. PostgreSQL has no host-published port and `af-db` is inaccessible from `af-dmz`.
+
+| Component | Responsibility | Exposure |
+| --- | --- | --- |
+| `af-nginx` | Public reverse proxy and access logging | Host port `8080` by default → container port `80` |
+| `af-web` | Static Ferrow Dynamics corporate portal | Internal to `af-dmz` |
+| `af-api` | Public company, news, department, and directory endpoints | Internal to `af-dmz` |
+| `af-db` | PostgreSQL data store and Phase 1 seed persistence | Internal to `af-data` only |
+
+Nginx adds baseline browser-security headers and forwards `/health` and `/api/` to FastAPI. It forwards all other paths to the static portal. TLS is deliberately not represented by a self-signed or misleading configuration in Phase 1; a real certificate/mounted secret and `443` listener are a future controlled deployment decision.
+
+The API creates its relational schema at startup and seeds only fictional, public-directory information when no departments exist. The database initialization SQL records the current schema phase, while SQLAlchemy owns application tables. This keeps local startup repeatable without committing secrets or duplicating schema definitions.
