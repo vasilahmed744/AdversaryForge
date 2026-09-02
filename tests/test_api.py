@@ -3,6 +3,7 @@
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
+from app.config import build_database_url
 from app.database import SessionLocal
 from app.main import app
 
@@ -13,6 +14,19 @@ def test_health_response_matches_contract() -> None:
 
     assert response.status_code == 200
     assert response.json() == {"service": "adversaryforge-api", "status": "ok"}
+
+
+def test_database_url_follows_discrete_local_settings(monkeypatch) -> None:
+    monkeypatch.delenv("AF_DATABASE_URL", raising=False)
+    monkeypatch.setenv("AF_POSTGRES_USER", "phase1_user")
+    monkeypatch.setenv("AF_POSTGRES_PASSWORD", "safe local password")
+    monkeypatch.setenv("AF_POSTGRES_DB", "phase1_db")
+    monkeypatch.setenv("AF_DATABASE_HOST", "phase1-db")
+    monkeypatch.setenv("AF_DATABASE_PORT", "5544")
+
+    assert build_database_url() == (
+        "postgresql+psycopg://phase1_user:safe+local+password@phase1-db:5544/phase1_db"
+    )
 
 
 def test_database_connection_and_seed_data() -> None:

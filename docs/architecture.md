@@ -24,6 +24,6 @@ af-web (static portal)   af-api (FastAPI)
 | `af-api` | Public company, news, department, and directory endpoints | Internal to `af-dmz` |
 | `af-db` | PostgreSQL data store and Phase 1 seed persistence | Internal to `af-data` only |
 
-Nginx adds baseline browser-security headers and forwards `/health` and `/api/` to FastAPI. It forwards all other paths to the static portal. TLS is deliberately not represented by a self-signed or misleading configuration in Phase 1; a real certificate/mounted secret and `443` listener are a future controlled deployment decision.
+Nginx adds baseline browser-security headers and forwards `/health` and `/api/` to FastAPI. It forwards all other paths to the static portal. The API emits structured JSON request events with a timestamp, source IP, method, route path, status, and duration; it deliberately omits request bodies, query strings, and headers. TLS is deliberately not represented by a self-signed or misleading configuration in Phase 1; a real certificate/mounted secret and `443` listener are a future controlled deployment decision.
 
 The API creates its relational schema at startup and seeds only fictional, public-directory information when no departments exist. The database initialization SQL records the current schema phase, while SQLAlchemy owns application tables. This keeps local startup repeatable without committing secrets or duplicating schema definitions.

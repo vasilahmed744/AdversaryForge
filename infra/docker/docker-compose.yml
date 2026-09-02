@@ -44,7 +44,11 @@ services:
       context: ./api
     container_name: af-api
     environment:
-      AF_DATABASE_URL: ${AF_DATABASE_URL:-postgresql+psycopg://af_app:af_dev_only_change_me@db:5432/adversaryforge}
+      AF_POSTGRES_DB: ${AF_POSTGRES_DB:-adversaryforge}
+      AF_POSTGRES_USER: ${AF_POSTGRES_USER:-af_app}
+      AF_POSTGRES_PASSWORD: ${AF_POSTGRES_PASSWORD:-af_dev_only_change_me}
+      AF_DATABASE_HOST: db
+      AF_DATABASE_PORT: "5432"
       AF_API_LOG_LEVEL: ${AF_API_LOG_LEVEL:-info}
       AF_RUN_STACK_TESTS: "true"
     volumes:

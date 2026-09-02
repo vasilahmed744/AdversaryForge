@@ -1,12 +1,14 @@
 """Public FastAPI surface for the AdversaryForge Phase 1 platform."""
 
 from contextlib import asynccontextmanager
+from time import perf_counter
 
-from fastapi import Depends, FastAPI, Query
+from fastapi import Depends, FastAPI, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import Base, SessionLocal, engine, get_session
+from app.logging import configure_logging, log_event
 from app.models import Department, Employee
 from app.schemas import CompanyResponse, DepartmentResponse, EmployeeResponse, NewsItem
 from app.seed import seed_phase_one
@@ -28,12 +30,42 @@ app = FastAPI(
     description="Public Phase 1 API for the fictional Ferrow Dynamics portal.",
     lifespan=lifespan,
 )
+configure_logging()
 
 NEWS = [
     NewsItem(id=1, title="Ferrow Dynamics expands resilient automation research", date="2026-08-18", category="Research", summary="New engineering initiatives focus on dependable industrial systems."),
     NewsItem(id=2, title="Operations team recognizes safety milestone", date="2026-07-29", category="Operations", summary="Cross-functional teams completed a successful safety modernization program."),
     NewsItem(id=3, title="Ferrow launches graduate engineering pathway", date="2026-06-12", category="Careers", summary="The program creates practical development opportunities in industrial technology."),
 ]
+
+
+@app.middleware("http")
+async def log_request(request: Request, call_next):
+    """Record request metadata without logging query strings, headers, or bodies."""
+
+    started_at = perf_counter()
+    source_ip = request.client.host if request.client else "unknown"
+    try:
+        response = await call_next(request)
+    except Exception:
+        log_event(
+            "request_failed",
+            method=request.method,
+            path=request.url.path,
+            source_ip=source_ip,
+            duration_ms=round((perf_counter() - started_at) * 1000, 2),
+        )
+        raise
+
+    log_event(
+        "request_completed",
+        method=request.method,
+        path=request.url.path,
+        source_ip=source_ip,
+        status_code=response.status_code,
+        duration_ms=round((perf_counter() - started_at) * 1000, 2),
+    )
+    return response
 
 
 @app.get("/health")

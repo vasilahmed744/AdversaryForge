@@ -3,7 +3,7 @@
 Phase 1 establishes local telemetry sources without claiming a deployed SIEM:
 
 - `af-nginx` writes conventional web access logs to container stdout, including source address, timestamp, request method, path, status, and user agent.
-- `af-api` writes service lifecycle and request errors to container logs through Uvicorn.
+- `af-api` emits structured JSON request events to container logs, with timestamp, source IP, method, path, response status, and duration. It excludes bodies, headers, and query strings to avoid accidental sensitive-data logging.
 - PostgreSQL writes database lifecycle and connection events to container logs.
 
 The current validation command is:

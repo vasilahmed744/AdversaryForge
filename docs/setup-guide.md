@@ -16,7 +16,7 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml up --build -d
 docker compose --env-file .env -f infra/docker/docker-compose.yml ps
 ```
 
-`AF_PUBLIC_PORT` defaults to `8080`; change it in `.env` before starting if the port is occupied. The password in `.env.example` is fictional development-only material. Do not reuse it elsewhere.
+`AF_PUBLIC_PORT` defaults to `8080`; change it in `.env` before starting if the port is occupied. The password in `.env.example` is fictional development-only material. Do not reuse it elsewhere. The API derives its database connection from the `AF_POSTGRES_*` values; `AF_DATABASE_URL` is an optional override for advanced local development.
 
 ## Verify
 
