@@ -4,10 +4,12 @@
 
 ```powershell
 docker compose --env-file .env -f infra/docker/docker-compose.yml ps
-docker compose --env-file .env -f infra/docker/docker-compose.yml logs nginx api db web
+docker compose --env-file .env -f infra/docker/docker-compose.yml logs nginx api db web lin01
 ```
 
 `af-api` waits for PostgreSQL health before it starts. If PostgreSQL remains unhealthy, first inspect its logs and verify the `AF_POSTGRES_DB`, `AF_POSTGRES_USER`, and `AF_POSTGRES_PASSWORD` values in `.env` are consistent. `AF_DATABASE_URL` is an optional advanced override only.
+
+`af-lin01` has no host port by design. Use `docker compose ... exec api` to test its internal health endpoint; trying it from `localhost` is expected to fail.
 
 ## Port 8080 is already in use
 

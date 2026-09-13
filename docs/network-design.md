@@ -1,13 +1,30 @@
 # Network design
 
-The target architecture separates a red-team zone, a DMZ, and `AF-INTERNAL`. Phase 1 implements only the Docker representation of the public application boundary and database isolation; it does **not** claim to emulate the future IP-addressed lab or an Active Directory environment.
+Phase 4 implements a segmented Docker integration model for Ferrow Dynamics. It is intentionally limited to DMZ01 and LIN01; DC01, WS01, Active Directory, and SIEM01 are not deployed.
 
-| Source | Destination | Allowed Phase 1 traffic | Rationale |
+```mermaid
+flowchart LR
+    K[KALI01 / authorized assessment host] -->|HTTP :8080| N[af-nginx / DMZ01<br/>10.10.10.10]
+    subgraph DMZ[AF-DMZ · 10.10.10.0/24]
+      N --> W[af-web<br/>10.10.10.11]
+      N --> A[af-api / application connector<br/>10.10.10.12]
+    end
+    A -->|TCP 8081 catalogue only| L
+    subgraph INTERNAL[AF-INTERNAL · 10.10.20.0/24 · internal]
+      L[af-lin01 / LIN01<br/>10.10.20.30]
+    end
+    A -->|TCP 5432| D
+    subgraph DATA[AF-DATA · 10.10.30.0/24 · internal]
+      D[af-db / PostgreSQL]
+    end
+```
+
+| Network | Purpose | Members | Host-published services |
 | --- | --- | --- | --- |
-| Local host | `af-nginx` | TCP `8080` to container TCP `80` | Access the public portal and public API |
-| `af-nginx` | `af-web` | TCP `80` | Serve static corporate content |
-| `af-nginx` | `af-api` | TCP `8000` | Proxy `/health` and `/api/*` |
-| `af-api` | `af-db` | TCP `5432` | Required application database access |
-| Local host / `af-nginx` | `af-db` | None | Database is never published or attached to the DMZ network |
+| `AF-DMZ` / `af-dmz` | External-facing application zone | Nginx, web, API | Nginx TCP `8080` only |
+| `AF-INTERNAL` / `af-internal` | Internal engineering zone | API application connector, LIN01 | None |
+| `AF-DATA` / `af-data` | Database isolation plane | API, PostgreSQL | None |
 
-Future systems will use the documented ranges `AF-DMZ` (`10.10.10.0/24`) and `AF-INTERNAL` (`10.10.20.0/24`) with an explicit firewall boundary. Their provisioning is out of scope for Phase 1. No route or test in this repository targets an arbitrary external address or domain.
+`af-api` is deliberately dual-homed. It is the documented constrained application connector, not a general purpose jump host: it is the only Phase 4 member spanning DMZ and internal service networks, and LIN01 is the only current internal peer. Docker bridge networking does not provide a stateful per-port firewall between two peers on the same network; the enforced controls at this stage are membership, no host port, no Nginx route, and a minimal single-service internal network. A VM deployment should implement the same policy with host/network firewall rules.
+
+The Compose service names are integration-model names. DMZ01 and LIN01 are the intended Ubuntu Server deployment roles, not a claim that the container representation is a complete host simulation.

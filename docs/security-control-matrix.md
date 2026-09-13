@@ -1,4 +1,4 @@
-# Phase 1 security-control matrix
+# Security-control matrix
 
 | Control objective | Phase 1 implementation | Validation |
 | --- | --- | --- |
@@ -13,5 +13,9 @@
 | Enforce application authorization | Server-side sessions, RBAC, project/document permission checks | Phase 2 authorization tests |
 | Preserve audit evidence | Database audit events mirror safe fields to JSON logs | `GET /api/admin/audit-logs` as administrator |
 | Contain intentional scenarios | Central registry, false-default environment flags, limited route scope | `GET /api/admin/scenarios` as administrator |
+| Segment internal engineering | `af-internal` is Docker-internal; only API joins it with LIN01 | Stack test and `docker network inspect af-internal` |
+| Prevent LIN01 public exposure | No LIN01 `ports` entry; Nginx explicitly returns `404` for its namespace | Stack negative-route test and `docker inspect af-lin01` |
+| Limit LIN01 runtime privilege | Catalogue runs as non-root `ferrowapp`; protected asset is `0640` | `docker compose ... exec lin01 id` and `stat` |
+| Prepare Linux telemetry | LIN01 emits safe JSON request/catalogue events | `docker compose ... logs lin01` |
 
 SIEM forwarding, Windows/Linux telemetry, and detection rules remain later-phase work. Authentication, RBAC, application audit logging, and document authorization are implemented in Phase 2.

@@ -26,10 +26,16 @@ Invoke-RestMethod http://localhost:8080/api/company
 docker compose --env-file .env -f infra/docker/docker-compose.yml exec api pytest -q /tests
 ```
 
-The service list should show `af-nginx`, `af-web`, `af-api`, and `af-db` as `healthy`. The health endpoint returns exactly:
+The service list should show `af-nginx`, `af-web`, `af-api`, `af-db`, and `af-lin01` as `healthy`. The health endpoint returns exactly:
 
 ```json
 {"service":"adversaryforge-api","status":"ok"}
+```
+
+LIN01 is intentionally internal-only. Verify it from the permitted API container rather than the host:
+
+```powershell
+docker compose --env-file .env -f infra/docker/docker-compose.yml exec api python -c "from urllib.request import urlopen; print(urlopen('http://lin01:8081/health').read().decode())"
 ```
 
 ## Stop and clean up

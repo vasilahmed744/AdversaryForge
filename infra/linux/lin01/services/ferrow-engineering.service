@@ -1,0 +1,21 @@
+[Unit]
+Description=Ferrow Dynamics internal engineering catalogue
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ferrowapp
+Group=ferrow-engineering
+WorkingDirectory=/opt/ferrow/services/engineering-internal
+ExecStart=/usr/bin/python3 /opt/ferrow/services/engineering-internal/main.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/ferrow
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
