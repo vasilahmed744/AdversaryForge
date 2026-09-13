@@ -13,3 +13,5 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml logs --follow 
 ```
 
 Wazuh collection, alert logic, false-positive handling, response procedures, and MITRE-aligned detections are Phase 7 work. They must be tested with approved lab activity only.
+
+Phase 2 adds authentication, authorization, project-access, document-access, and logout audit events to the same structured logging path and to PostgreSQL. These events establish an application-level telemetry source for future Wazuh collection; they are not yet SIEM detections.

@@ -1,6 +1,6 @@
 # Phase 1 architecture
 
-Phase 1 represents the public application edge of Ferrow Dynamics. It is a stable baseline, not an attack scenario.
+The current foundation represents the public edge and secure internal employee application of Ferrow Dynamics. It is a stable baseline, not an attack scenario.
 
 ```text
 Browser (host:8080)
@@ -26,4 +26,4 @@ af-web (static portal)   af-api (FastAPI)
 
 Nginx adds baseline browser-security headers and forwards `/health` and `/api/` to FastAPI. It forwards all other paths to the static portal. The API emits structured JSON request events with a timestamp, source IP, method, route path, status, and duration; it deliberately omits request bodies, query strings, and headers. TLS is deliberately not represented by a self-signed or misleading configuration in Phase 1; a real certificate/mounted secret and `443` listener are a future controlled deployment decision.
 
-The API creates its relational schema at startup and seeds only fictional, public-directory information when no departments exist. The database initialization SQL records the current schema phase, while SQLAlchemy owns application tables. This keeps local startup repeatable without committing secrets or duplicating schema definitions.
+The API creates/updates its relational schema at startup and seeds fictional corporate data. Phase 2 adds an idempotent in-place migration layer for the persistent Phase 1 PostgreSQL volume, server-side session records, RBAC, project/document authorization, and database audit events. The database initialization SQL records the foundation phase, while SQLAlchemy owns application tables. This keeps local startup repeatable without committing secrets or duplicating schema definitions.

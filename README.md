@@ -8,9 +8,9 @@ Do not deploy vulnerable configurations on Internet-facing production infrastruc
 
 Do not test systems without explicit authorization.
 
-## Phase 1 status
+## Current status
 
-This repository implements **Phase 1 — Foundation only**. It provides a stable, deliberately non-vulnerable public Ferrow Dynamics platform:
+This repository implements a stable, deliberately non-vulnerable Phase 1 foundation plus the secure **Phase 2 enterprise application**:
 
 - A professional responsive corporate website behind Nginx
 - A FastAPI public API and required `/health` contract
@@ -18,8 +18,9 @@ This repository implements **Phase 1 — Foundation only**. It provides a stable
 - Two Docker networks: a public-facing application network and an internal-only database network
 - Container health checks and safe pytest coverage
 - Architecture, network, threat-model, setup, and operational documentation
+- Argon2 authentication, opaque server-side sessions, RBAC, projects, documents, and audit logging
 
-Authentication, internal documents, Active Directory, controlled vulnerabilities, attack-path execution, SIEM, and reporting scenarios are intentionally deferred to later phases.
+Active Directory, controlled vulnerabilities, attack-path execution, SIEM integration, and reporting scenarios are intentionally deferred to later phases.
 
 ## Quick start
 
@@ -71,6 +72,8 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml exec -e AF_RUN
 ```
 
 More detail is in [the setup guide](docs/setup-guide.md), [architecture](docs/architecture.md), and [troubleshooting guide](docs/troubleshooting.md).
+
+Phase 2 authentication, RBAC, API, employee-portal, and audit details are in [the enterprise application guide](docs/phase2-enterprise-application.md).
 
 ## Safety and scope
 

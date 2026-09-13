@@ -9,5 +9,8 @@
 | Establish service availability | Health checks on all four services | `docker compose ... ps` |
 | Support operational telemetry | Nginx logs to stdout/stderr | `docker compose ... logs nginx` |
 | Produce application telemetry | FastAPI emits structured, non-sensitive request events | `docker compose ... logs api` |
+| Protect account credentials | Argon2 hashes; no plaintext passwords are stored or logged | Phase 2 authentication tests |
+| Enforce application authorization | Server-side sessions, RBAC, project/document permission checks | Phase 2 authorization tests |
+| Preserve audit evidence | Database audit events mirror safe fields to JSON logs | `GET /api/admin/audit-logs` as administrator |
 
-Authentication, RBAC, API audit logging, SIEM forwarding, and document authorization are planned controls for later phases and are not represented as complete in this phase.
+SIEM forwarding, Windows/Linux telemetry, and detection rules remain later-phase work. Authentication, RBAC, application audit logging, and document authorization are implemented in Phase 2.

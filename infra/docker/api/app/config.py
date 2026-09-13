@@ -20,12 +20,25 @@ def build_database_url() -> str:
     return f"postgresql+psycopg://{username}:{password}@{hostname}:{port}/{database}"
 
 
+def environment_flag(name: str, default: bool = False) -> bool:
+    """Interpret a conventional environment boolean without accepting ambiguity."""
+
+    value = os.getenv(name, str(default)).strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
 @dataclass(frozen=True)
 class Settings:
     """Settings read from the environment without committing live secrets."""
 
     database_url: str = field(default_factory=build_database_url)
     log_level: str = os.getenv("AF_API_LOG_LEVEL", "info")
+    seed_password: str = os.getenv("AF_SEED_PASSWORD", "")
+    session_ttl_minutes: int = int(os.getenv("AF_SESSION_TTL_MINUTES", "480"))
+    cookie_secure: bool = field(default_factory=lambda: environment_flag("AF_COOKIE_SECURE"))
+    reset_seed_passwords: bool = field(
+        default_factory=lambda: environment_flag("AF_RESET_SEED_PASSWORDS")
+    )
 
 
 settings = Settings()
