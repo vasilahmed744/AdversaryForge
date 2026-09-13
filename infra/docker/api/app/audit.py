@@ -17,10 +17,13 @@ def record_audit_event(
     resource_type: str | None = None,
     resource_id: str | None = None,
     detail: dict[str, str] | None = None,
+    scenario_id: str | None = None,
 ) -> None:
     """Persist a safe audit event and mirror non-sensitive fields to stdout."""
 
-    safe_detail = detail or {}
+    safe_detail = dict(detail or {})
+    if scenario_id:
+        safe_detail["scenario_id"] = scenario_id
     session.add(
         AuditLog(
             event_type=event_type,
@@ -41,4 +44,5 @@ def record_audit_event(
         resource_type=resource_type,
         resource_id=resource_id,
         source_ip=source_ip,
+        scenario_id=scenario_id,
     )

@@ -9,6 +9,7 @@ from app.config import build_database_url
 from app.database import SessionLocal
 from app.main import app
 from app.models import AuditLog, Document, Project
+from app.scenarios import SCENARIOS, status_records
 
 
 def login(client: TestClient, username: str = "linda.chen") -> None:
@@ -135,3 +136,94 @@ def test_logout_revokes_the_server_side_session() -> None:
         login(client)
         assert client.post("/api/auth/logout").status_code == 204
         assert client.get("/api/me").status_code == 401
+
+
+def test_scenarios_default_to_the_secure_baseline(monkeypatch) -> None:
+    for scenario in SCENARIOS:
+        monkeypatch.delenv(scenario.environment_flag, raising=False)
+
+    assert not any(record["enabled"] for record in status_records())
+    with TestClient(app) as client:
+        assert client.get("/api/diagnostics/development").status_code == 404
+        login(client)
+        directory = client.get("/api/employees")
+        assert directory.status_code == 200
+        assert "operational_metadata" not in directory.json()[0]
+
+
+def test_api_001_is_scoped_to_document_detail_and_audited(monkeypatch) -> None:
+    monkeypatch.setenv("AF_SCENARIO_API_001", "true")
+    with TestClient(app) as client:
+        login(client)
+        with SessionLocal() as session:
+            it_document = session.scalar(select(Document).where(Document.filename == "it-security-guidelines.pdf"))
+            helios = session.scalar(select(Project).where(Project.name == "Helios Automation"))
+            assert it_document is not None
+            assert helios is not None
+        response = client.get(f"/api/documents/{it_document.id}")
+        assert response.status_code == 200
+        assert response.json()["title"] == "IT Security Guidelines"
+        # The project authorization path remains secure while API-001 is enabled.
+        assert client.get(f"/api/projects/{helios.id}").status_code == 403
+
+    with SessionLocal() as session:
+        details = [event.detail for event in session.scalars(select(AuditLog))]
+    assert any("API-001" in detail for detail in details)
+
+
+def test_api_002_only_adds_synthetic_operational_metadata(monkeypatch) -> None:
+    monkeypatch.setenv("AF_SCENARIO_API_002", "true")
+    with TestClient(app) as client:
+        login(client)
+        response = client.get("/api/employees")
+
+    assert response.status_code == 200
+    exposed = response.json()[0]
+    assert "operational_metadata" in exposed
+    assert set(exposed["operational_metadata"]).issubset({"workstream", "support_rotation"})
+    assert not {"password", "password_hash", "session_hash", "token"}.intersection(exposed)
+
+
+def test_config_001_only_returns_lab_safe_static_metadata(monkeypatch) -> None:
+    monkeypatch.setenv("AF_SCENARIO_CONFIG_001", "true")
+    with TestClient(app) as client:
+        response = client.get("/api/diagnostics/development")
+
+    assert response.status_code == 200
+    assert response.json()["contains_secrets"] is False
+    assert response.json()["deployment_profile"] == "ferrow-training-development"
+    assert "password" not in response.text.lower()
+
+
+def test_web_001_only_changes_authentication_error_wording(monkeypatch) -> None:
+    with TestClient(app) as client:
+        known = client.post("/api/auth/login", json={"username": "linda.chen", "password": "not-the-right-password"})
+        unknown = client.post("/api/auth/login", json={"username": "unknown.employee", "password": "not-the-right-password"})
+    assert known.json()["detail"] == unknown.json()["detail"] == "Invalid username or password"
+
+    monkeypatch.setenv("AF_SCENARIO_WEB_001", "true")
+    with TestClient(app) as client:
+        known = client.post("/api/auth/login", json={"username": "linda.chen", "password": "not-the-right-password"})
+        unknown = client.post("/api/auth/login", json={"username": "unknown.employee", "password": "not-the-right-password"})
+    assert known.json()["detail"] == "Incorrect password"
+    assert unknown.json()["detail"] == "Unknown username"
+
+
+def test_administrator_can_view_scenario_status(monkeypatch) -> None:
+    monkeypatch.setenv("AF_SCENARIO_API_002", "true")
+    with TestClient(app) as client:
+        login(client, username="arthur.hughes")
+        response = client.get("/api/admin/scenarios")
+
+    assert response.status_code == 200
+    status_by_id = {scenario["scenario_id"]: scenario for scenario in response.json()}
+    assert status_by_id["API-002"]["enabled"] is True
+    assert status_by_id["API-001"]["enabled"] is False
+
+
+def test_scenario_status_is_operator_only() -> None:
+    with TestClient(app) as client:
+        login(client)
+        response = client.get("/api/admin/scenarios")
+
+    assert response.status_code == 403

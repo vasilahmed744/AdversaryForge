@@ -34,7 +34,9 @@ from app.schemas import (
     NewsItem,
     ProfileResponse,
     ProjectResponse,
+    ScenarioStatusResponse,
 )
+from app.scenarios import EMPLOYEE_OPERATIONAL_METADATA, is_enabled, safe_development_metadata, status_records
 from app.security import hash_session_token, new_session_token, verify_password
 from app.seed import seed_phase_two
 
@@ -52,8 +54,8 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="AdversaryForge API",
-    version="0.2.0",
-    description="Secure Phase 2 API for the fictional Ferrow Dynamics employee platform.",
+    version="0.3.0",
+    description="Secure baseline API with explicit, lab-only Phase 3 scenarios.",
     lifespan=lifespan,
 )
 configure_logging()
@@ -105,7 +107,11 @@ def document_response(document: Document) -> DocumentResponse:
     )
 
 
-def employee_response(employee: Employee, internal: bool = False) -> EmployeeResponse | InternalEmployeeResponse:
+def employee_response(
+    employee: Employee,
+    internal: bool = False,
+    include_operational_metadata: bool = False,
+) -> EmployeeResponse | InternalEmployeeResponse:
     values = {
         "id": employee.id,
         "username": employee.username,
@@ -115,7 +121,16 @@ def employee_response(employee: Employee, internal: bool = False) -> EmployeeRes
         "department": employee.department.name,
     }
     if internal:
-        return InternalEmployeeResponse(email=employee.email or "", office_location=employee.office_location, **values)
+        return InternalEmployeeResponse(
+            email=employee.email or "",
+            office_location=employee.office_location,
+            operational_metadata=(
+                EMPLOYEE_OPERATIONAL_METADATA.get(employee.username, {"workstream": "corporate services"})
+                if include_operational_metadata
+                else None
+            ),
+            **values,
+        )
     return EmployeeResponse(**values)
 
 
@@ -159,14 +174,43 @@ def get_public_employees(limit: int = Query(default=25, ge=1, le=50), session: S
     return [employee_response(employee) for employee in employees]
 
 
+@app.get("/api/diagnostics/development")
+def development_diagnostics(request: Request, session: Session = Depends(get_session)) -> dict[str, object]:
+    """Expose only static lab metadata when CONFIG-001 is explicitly enabled."""
+
+    if not is_enabled("CONFIG-001"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    record_audit_event(
+        session,
+        "scenario_configuration_disclosed",
+        "simulated",
+        request_source_ip(request),
+        resource_type="development_diagnostics",
+        scenario_id="CONFIG-001",
+    )
+    session.commit()
+    return safe_development_metadata()
+
+
 @app.post("/api/auth/login", response_model=LoginResponse)
 def login(payload: LoginRequest, request: Request, response: Response, session: Session = Depends(get_session)) -> LoginResponse:
     source_ip = request_source_ip(request)
     user = session.scalar(select(User).where(User.username == payload.username))
     if user is None or not user.is_active or not verify_password(payload.password, user.password_hash):
-        record_audit_event(session, "authentication_failed", "denied", source_ip, detail={"reason": "invalid_credentials"})
+        verbose_error = is_enabled("WEB-001") and (user is None or user.is_active)
+        message = "Invalid username or password"
+        if verbose_error:
+            message = "Unknown username" if user is None else "Incorrect password"
+        record_audit_event(
+            session,
+            "scenario_verbose_auth_error" if verbose_error else "authentication_failed",
+            "denied",
+            source_ip,
+            detail={"reason": "invalid_credentials"},
+            scenario_id="WEB-001" if verbose_error else None,
+        )
         session.commit()
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=message)
 
     raw_token = new_session_token()
     expiration = datetime.now(timezone.utc) + timedelta(minutes=settings.session_ttl_minutes)
@@ -211,10 +255,25 @@ def get_me(user: User = Depends(get_current_user), session: Session = Depends(ge
     )
 
 
-@app.get("/api/employees", response_model=list[InternalEmployeeResponse])
-def get_employees(user: User = Depends(get_current_user), session: Session = Depends(get_session)) -> list[InternalEmployeeResponse]:
-    _ = user
-    return [employee_response(employee, internal=True) for employee in session.scalars(select(Employee).order_by(Employee.last_name, Employee.first_name))]
+@app.get("/api/employees", response_model=list[InternalEmployeeResponse], response_model_exclude_none=True)
+def get_employees(request: Request, user: User = Depends(get_current_user), session: Session = Depends(get_session)) -> list[InternalEmployeeResponse]:
+    scenario_enabled = is_enabled("API-002")
+    employees = [
+        employee_response(employee, internal=True, include_operational_metadata=scenario_enabled)
+        for employee in session.scalars(select(Employee).order_by(Employee.last_name, Employee.first_name))
+    ]
+    if scenario_enabled:
+        record_audit_event(
+            session,
+            "scenario_data_exposure",
+            "simulated",
+            request_source_ip(request),
+            actor=user,
+            resource_type="employee_directory",
+            scenario_id="API-002",
+        )
+        session.commit()
+    return employees
 
 
 @app.get("/api/employees/{employee_id}", response_model=InternalEmployeeResponse)
@@ -254,6 +313,19 @@ def get_document(document_id: int, request: Request, user: User = Depends(get_cu
     if document is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
     if not can_access_document(session, user, document):
+        if is_enabled("API-001"):
+            record_audit_event(
+                session,
+                "scenario_access_granted",
+                "simulated",
+                request_source_ip(request),
+                actor=user,
+                resource_type="document",
+                resource_id=str(document_id),
+                scenario_id="API-001",
+            )
+            session.commit()
+            return document_response(document)
         deny_access(session, user, request, "document", document_id)
     record_audit_event(session, "document_access", "success", request_source_ip(request), actor=user, resource_type="document", resource_id=str(document_id))
     session.commit()
@@ -265,3 +337,11 @@ def get_audit_logs(user: User = Depends(require_roles("administrator")), session
     _ = user
     logs = session.scalars(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(100))
     return [AuditLogResponse(id=event.id, event_type=event.event_type, actor=event.actor, resource_type=event.resource_type, resource_id=event.resource_id, result=event.result, created_at=event.created_at) for event in logs]
+
+
+@app.get("/api/admin/scenarios", response_model=list[ScenarioStatusResponse])
+def get_scenario_status(user: User = Depends(require_roles("administrator"))) -> list[dict[str, object]]:
+    """Allow only administrators to inspect lab scenario configuration and metadata."""
+
+    _ = user
+    return status_records()

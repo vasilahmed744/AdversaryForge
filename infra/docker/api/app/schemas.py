@@ -39,6 +39,7 @@ class EmployeeResponse(BaseModel):
 class InternalEmployeeResponse(EmployeeResponse):
     email: str
     office_location: str | None
+    operational_metadata: dict[str, str] | None = None
 
 
 class ProjectResponse(BaseModel):
@@ -98,3 +99,20 @@ class AuditLogResponse(BaseModel):
     resource_id: str | None
     result: str
     created_at: datetime | None
+
+
+class ScenarioStatusResponse(BaseModel):
+    scenario_id: str
+    name: str
+    category: str
+    environment_flag: str
+    enabled: bool
+    description: str
+    root_cause: str
+    affected_component: str
+    impact: str
+    remediation: str
+    cwe: str
+    owasp: str
+    telemetry: str
+    mitre: str | None

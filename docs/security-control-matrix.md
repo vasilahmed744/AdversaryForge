@@ -12,5 +12,6 @@
 | Protect account credentials | Argon2 hashes; no plaintext passwords are stored or logged | Phase 2 authentication tests |
 | Enforce application authorization | Server-side sessions, RBAC, project/document permission checks | Phase 2 authorization tests |
 | Preserve audit evidence | Database audit events mirror safe fields to JSON logs | `GET /api/admin/audit-logs` as administrator |
+| Contain intentional scenarios | Central registry, false-default environment flags, limited route scope | `GET /api/admin/scenarios` as administrator |
 
 SIEM forwarding, Windows/Linux telemetry, and detection rules remain later-phase work. Authentication, RBAC, application audit logging, and document authorization are implemented in Phase 2.

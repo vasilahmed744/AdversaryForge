@@ -10,7 +10,7 @@ Do not test systems without explicit authorization.
 
 ## Current status
 
-This repository implements a stable, deliberately non-vulnerable Phase 1 foundation plus the secure **Phase 2 enterprise application**:
+This repository implements a stable Phase 1 foundation, a secure **Phase 2 enterprise application**, and an explicit, disabled-by-default **Phase 3 scenario framework**:
 
 - A professional responsive corporate website behind Nginx
 - A FastAPI public API and required `/health` contract
@@ -19,6 +19,7 @@ This repository implements a stable, deliberately non-vulnerable Phase 1 foundat
 - Container health checks and safe pytest coverage
 - Architecture, network, threat-model, setup, and operational documentation
 - Argon2 authentication, opaque server-side sessions, RBAC, projects, documents, and audit logging
+- Lab-only scenario registry with controlled Web/API validation paths; all flags default to secure mode
 
 Active Directory, controlled vulnerabilities, attack-path execution, SIEM integration, and reporting scenarios are intentionally deferred to later phases.
 
@@ -74,6 +75,8 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml exec -e AF_RUN
 More detail is in [the setup guide](docs/setup-guide.md), [architecture](docs/architecture.md), and [troubleshooting guide](docs/troubleshooting.md).
 
 Phase 2 authentication, RBAC, API, employee-portal, and audit details are in [the enterprise application guide](docs/phase2-enterprise-application.md).
+
+Phase 3 scenario controls, mappings, telemetry, and validation workflow are in [the security scenario guide](docs/phase3-security-scenarios.md).
 
 ## Safety and scope
 
