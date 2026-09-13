@@ -23,7 +23,7 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml ps
 ```powershell
 Invoke-RestMethod http://localhost:8080/health
 Invoke-RestMethod http://localhost:8080/api/company
-docker compose --env-file .env -f infra/docker/docker-compose.yml exec api pytest -q tests
+docker compose --env-file .env -f infra/docker/docker-compose.yml exec api pytest -q /tests
 ```
 
 The service list should show `af-nginx`, `af-web`, `af-api`, and `af-db` as `healthy`. The health endpoint returns exactly:

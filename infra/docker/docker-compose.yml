@@ -16,7 +16,7 @@ services:
     networks:
       - af_dmz
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://localhost/health | grep -q '\"status\":\"ok\"'"]
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/health | grep -q '\"status\":\"ok\"'"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -32,7 +32,7 @@ services:
     networks:
       - af_dmz
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://localhost/health | grep -q 'healthy'"]
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/health | grep -q 'healthy'"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -51,9 +51,10 @@ services:
       AF_DATABASE_PORT: "5432"
       AF_API_LOG_LEVEL: ${AF_API_LOG_LEVEL:-info}
       AF_RUN_STACK_TESTS: "true"
+      PYTEST_ADDOPTS: "-p no:cacheprovider"
     volumes:
       - ./api:/app:ro
-      - ../../tests:/app/tests:ro
+      - ../../tests:/tests:ro
     depends_on:
       db:
         condition: service_healthy

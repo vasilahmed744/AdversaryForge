@@ -61,13 +61,13 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml logs --follow 
 Run the complete safe test suite against the running Compose stack:
 
 ```powershell
-docker compose --env-file .env -f infra/docker/docker-compose.yml exec api pytest -q tests
+docker compose --env-file .env -f infra/docker/docker-compose.yml exec api pytest -q /tests
 ```
 
 Run only API/unit tests (without the reverse-proxy checks):
 
 ```powershell
-docker compose --env-file .env -f infra/docker/docker-compose.yml exec -e AF_RUN_STACK_TESTS=false api pytest -q tests/test_api.py
+docker compose --env-file .env -f infra/docker/docker-compose.yml exec -e AF_RUN_STACK_TESTS=false api pytest -q /tests/test_api.py
 ```
 
 More detail is in [the setup guide](docs/setup-guide.md), [architecture](docs/architecture.md), and [troubleshooting guide](docs/troubleshooting.md).
