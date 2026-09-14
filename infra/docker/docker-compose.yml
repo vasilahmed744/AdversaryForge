@@ -68,6 +68,8 @@ services:
       - ./docker-compose.yml:/compose/docker-compose.yml:ro
       - ../active-directory:/ad:ro
       - ../windows:/windows:ro
+      - ../../tools:/tools:ro
+      - ../../BUILD-DC01-ISO.cmd:/BUILD-DC01-ISO.cmd:ro
     depends_on:
       db:
         condition: service_healthy

@@ -105,3 +105,14 @@ def test_vmware_runtime_profile_is_non_secret_and_matches_dc01_lab() -> None:
     assert "ferrow.local" in profile
     assert "FERROW" in profile
     assert "password" not in profile.lower()
+
+
+def test_dc01_iso_builder_and_clickable_launcher_exist() -> None:
+    builder = Path("/tools/build-dc01-iso.ps1") if Path("/tools").is_dir() else Path(__file__).resolve().parents[1] / "tools/build-dc01-iso.ps1"
+    launcher = Path("/BUILD-DC01-ISO.cmd") if Path("/tools").is_dir() else Path(__file__).resolve().parents[1] / "BUILD-DC01-ISO.cmd"
+    assert builder.is_file()
+    assert launcher.is_file()
+    content = builder.read_text(encoding="utf-8")
+    assert "AdversaryForge-DC01-Setup.iso" in content
+    assert "oscdimg.exe" in content
+    assert "Package validation failed" in content
