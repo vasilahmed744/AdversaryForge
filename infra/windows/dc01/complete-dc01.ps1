@@ -11,3 +11,4 @@ $serviceAccountPassword = Read-Host 'Enter service-account bootstrap password' -
 & (Join-Path $PSScriptRoot 'configure-baseline.ps1') -RuntimeProfilePath $RuntimeProfilePath
 & (Join-Path $PSScriptRoot 'validate-all.ps1') -RuntimeProfilePath $RuntimeProfilePath
 Write-Host 'PASS: DC01 Phase 5 completion workflow finished.'
+Remove-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'AdversaryForgeDc01Finish' -ErrorAction SilentlyContinue

@@ -38,3 +38,4 @@ SECURITY
 *.crt
 *.rdp
 unattend.xml
+dist/

@@ -1,0 +1,3 @@
+$vmrun = Get-ChildItem 'C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe','C:\Program Files\VMware\VMware Workstation\vmrun.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+$vmx = Get-ChildItem "$env:USERPROFILE\Documents\Virtual Machines" -Filter DC01.vmx -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+[pscustomobject]@{'VMware Workstation'=if($vmrun){'FOUND'}else{'NOT FOUND'};vmrun=if($vmrun){$vmrun.FullName}else{'NOT FOUND'};'DC01 VM'=if($vmx){$vmx.FullName}else{'NOT FOUND'};'Guest automation capability'=if($vmrun -and $vmx){'UNKNOWN - VMware Tools and secure guest credential required'}else{'UNAVAILABLE'}} | Format-List
