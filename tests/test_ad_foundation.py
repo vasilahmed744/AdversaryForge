@@ -56,6 +56,7 @@ def test_guarded_windows_scripts_and_ad_documents_exist() -> None:
     root = repository_root().parent
     expected = [
         root / "windows/dc01/install-ad.ps1",
+        root / "windows/dc01/vmware-runtime.psd1",
         root / "windows/dc01/configure-dns.ps1",
         root / "windows/dc01/provision-directory.ps1",
         root / "windows/dc01/validate-dc.ps1",
@@ -71,8 +72,10 @@ def test_guarded_windows_scripts_and_ad_documents_exist() -> None:
 
     install_script = (root / "windows/dc01/install-ad.ps1").read_text(encoding="utf-8")
     join_script = (root / "windows/ws01/join-domain.ps1").read_text(encoding="utf-8")
-    assert "Assert-AfHostname -ExpectedHostname 'DC01'" in install_script
+    assert "Assert-AfHostname -ExpectedHostname $profile.DC01.Hostname" in install_script
     assert "Read-Host" in install_script
+    assert "Import-AfRuntimeProfile" in install_script
+    assert "Assert-AfIPv4Configuration" in install_script
     assert "Assert-AfHostname -ExpectedHostname 'WS01'" in join_script
     assert "Get-Credential" in join_script
 
@@ -86,3 +89,15 @@ def test_ad_source_does_not_contain_plaintext_password_assignment() -> None:
         content = path.read_text(encoding="utf-8").lower()
         assert not plaintext_assignment.search(content), path
         assert "convertto-securestring -asplaintext" not in content, path
+
+
+def test_vmware_runtime_profile_is_non_secret_and_matches_dc01_lab() -> None:
+    root = repository_root().parent
+    profile = (root / "windows/dc01/vmware-runtime.psd1").read_text(encoding="utf-8")
+
+    assert "192.168.210.133" in profile
+    assert "PrefixLength = 24" in profile
+    assert "DefaultGateway = ''" in profile
+    assert "ferrow.local" in profile
+    assert "FERROW" in profile
+    assert "password" not in profile.lower()

@@ -16,27 +16,25 @@ Do not use a container as an Active Directory substitute. Do not commit VM image
 
 | Host | Address | Role | DNS |
 | --- | --- | --- | --- |
-| DC01 | `10.10.20.10` | Windows Server 2022 AD DS and DNS | Self after promotion |
-| WS01 | `10.10.20.20` | Windows 11 domain-joined employee workstation | DC01 (`10.10.20.10`) |
+| DC01 conceptual design | `10.10.20.10` | Windows Server AD DS and DNS | Self after promotion |
+| DC01 current VMware runtime | `192.168.210.133/24` | Windows Server 2025 AD DS and DNS | Self (`192.168.210.133`), no gateway |
+| WS01 conceptual design | `10.10.20.20` | Windows 11 domain-joined employee workstation | DC01 (`10.10.20.10`) |
 | LIN01 | `10.10.20.30` | Existing internal Linux engineering service | DC01 for the full VM lab; container model remains separate |
 
-All Windows infrastructure belongs only on `AF-INTERNAL`. No LDAP/LDAPS, Kerberos, SMB, RPC, RDP, WinRM, or DNS service is published through the DMZ/host edge.
+`10.10.20.0/24` remains the conceptual enterprise `AF-INTERNAL` design. The active VMware host-only runtime is `192.168.210.0/24`; its values are intentionally isolated in `infra/windows/dc01/vmware-runtime.psd1` and can be replaced locally for another lab. No LDAP/LDAPS, Kerberos, SMB, RPC, RDP, WinRM, or DNS service is published through the DMZ/host edge.
 
 ## DC01 procedure
 
-1. Create an isolated Windows Server 2022 VM connected only to the internal lab network.
-2. Set hostname `DC01`, static address `10.10.20.10`, and validate local administrator access.
-3. Copy the repository to the VM or use an approved local checkout.
-4. Run `infra/windows/dc01/install-ad.ps1` elevated. The script validates hostname/address and prompts for the DSRM value without storing it.
-5. Reconnect after promotion/reboot, then run `configure-dns.ps1`, `provision-directory.ps1`, and `validate-dc.ps1`.
-6. Create users and service accounts only with explicit switches and secure runtime input; ensure affected users change bootstrap credentials at first logon.
+1. Use the isolated VMware host-only Windows Server 2025 VM with hostname `DC01`.
+2. Configure static `192.168.210.133/24`, no gateway, and DNS `192.168.210.133`.
+3. Copy the repository to the VM or use an approved local checkout and open elevated PowerShell at its root.
+4. Run the preflight commands below, then `install-ad.ps1`. The script validates hostname, address/prefix, self-DNS, no gateway, elevation, and current domain state before promotion.
+5. The script prompts for DSRM material at runtime and invokes `Install-ADDSForest` with `ferrow.local`, `FERROW`, and DNS. It does not store or log that value, and requests an operator reboot.
+6. Reboot, sign in as `FERROW\Administrator`, then run DC validation, DNS configuration, directory provisioning, and directory validation in that order.
 
 ## WS01 procedure
 
-1. Create an isolated Windows 11 Enterprise/equivalent VM on the internal lab network.
-2. Set hostname `WS01`, static address `10.10.20.20`, and ensure DC01 is available.
-3. Run `infra/windows/ws01/join-domain.ps1` elevated. It configures DC01 DNS, validates DC DNS/connectivity, prompts using the native credential dialog, joins, and reboots.
-4. After reboot run `validate-workstation.ps1` to check domain membership, secure channel, and DC DNS.
+WS01 is intentionally deferred. After DC01 validation succeeds, choose an unused `192.168.210.0/24` host-only address for WS01, configure DNS to `192.168.210.133`, then join `ferrow.local` using the existing guarded WS01 workflow. Do not configure or deploy WS01 as part of this DC01 alignment task.
 
 ## Directory and authorization model
 
@@ -44,15 +42,31 @@ The 25 user rows mirror Phase 2 usernames/departments. Department groups use `GG
 
 See [identity architecture](identity-architecture.md), [AD inputs](../infra/active-directory/README.md), and [the GPO plan](../infra/active-directory/gpo-plan.md).
 
-## Runtime validation after VM deployment
+## Exact DC01 operator workflow
 
 ```powershell
-# DC01
-.\infra\windows\dc01\validate-dc.ps1
-.\infra\windows\powershell\validation\validate-directory.ps1
+# Run on the DC01 VMware VM from an elevated PowerShell session at the repository root.
+hostname
+Get-NetIPAddress -AddressFamily IPv4 | Where-Object IPAddress -eq '192.168.210.133'
+Get-DnsClientServerAddress -AddressFamily IPv4
+Get-NetRoute -DestinationPrefix '0.0.0.0/0'
 
-# WS01
-.\infra\windows\ws01\validate-workstation.ps1
+# Install AD DS/DNS and prepare the new forest. The DSRM value is prompted securely.
+.\infra\windows\dc01\install-ad.ps1
+Restart-Computer
+
+# After reboot, sign in as FERROW\Administrator and run:
+.\infra\windows\dc01\configure-dns.ps1
+.\infra\windows\dc01\validate-dc.ps1
+
+# Create OUs and groups, then explicitly create synthetic users/service accounts.
+.\infra\windows\dc01\provision-directory.ps1
+$initialUserPassword = Read-Host 'Enter temporary synthetic-user bootstrap password' -AsSecureString
+$serviceAccountPassword = Read-Host 'Enter service-account bootstrap password' -AsSecureString
+.\infra\windows\dc01\provision-directory.ps1 -CreateUsers -CreateServiceAccounts -InitialUserPassword $initialUserPassword -ServiceAccountPassword $serviceAccountPassword
+.\infra\windows\powershell\validation\validate-directory.ps1
 ```
 
-Expected validation: `ferrow.local` exists, AD DS/DNS services run, expected DNS records resolve, OUs/groups exist, WS01 is joined, and its secure channel succeeds. These commands were documented and syntax-checked in Phase 5, but they were not run against Windows VMs in this workspace.
+Do not pass secure values on the command line or save them in a file. Use the network commands to validate the pre-promotion state; run `validate-dc.ps1` only after the promotion reboot.
+
+Expected post-promotion validation: `ferrow.local` exists, NetBIOS is `FERROW`, DC01 is a domain controller, AD DS/DNS services run, and `dc01.ferrow.local` resolves through `192.168.210.133`. The Windows commands were syntax-checked in the repository but were not run against the live VM from this workspace.

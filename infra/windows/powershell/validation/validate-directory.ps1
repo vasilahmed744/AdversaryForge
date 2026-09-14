@@ -20,9 +20,25 @@ $missingOus = foreach ($path in $expectedOus) {
 $missingGroups = foreach ($group in Import-Csv (Join-Path $adRoot 'groups.csv')) {
     if (-not (Get-ADGroup -Filter "SamAccountName -eq '$($group.group_name)'")) { $group.group_name }
 }
-[ordered]@{
+$missingUsers = foreach ($user in Import-Csv (Join-Path $adRoot 'users.csv')) {
+    if (-not (Get-ADUser -Filter "SamAccountName -eq '$($user.username)'")) { $user.username }
+}
+$missingServiceAccounts = foreach ($account in Import-Csv (Join-Path $adRoot 'service-accounts.csv')) {
+    if (-not (Get-ADUser -Filter "SamAccountName -eq '$($account.sam_account_name)'")) { $account.sam_account_name }
+}
+$missingMemberships = foreach ($membership in Import-Csv (Join-Path $adRoot 'group-memberships.csv')) {
+    $member = Get-ADGroupMember -Identity $membership.group_name | Where-Object { $_.SamAccountName -eq $membership.username }
+    if (-not $member) { "$($membership.group_name):$($membership.username)" }
+}
+$result = [ordered]@{
     domain = $DomainName
     missing_ous = @($missingOus)
     missing_groups = @($missingGroups)
-    expected_users = @(Import-Csv (Join-Path $adRoot 'users.csv')).Count
-} | ConvertTo-Json
+    missing_users = @($missingUsers)
+    missing_service_accounts = @($missingServiceAccounts)
+    missing_group_memberships = @($missingMemberships)
+}
+if ($result.missing_ous.Count -gt 0 -or $result.missing_groups.Count -gt 0 -or $result.missing_users.Count -gt 0 -or $result.missing_service_accounts.Count -gt 0 -or $result.missing_group_memberships.Count -gt 0) {
+    throw "Directory validation failed: $($result | ConvertTo-Json -Compress)"
+}
+$result | ConvertTo-Json
