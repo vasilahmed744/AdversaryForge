@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$RuntimeProfilePath = (Join-Path $PSScriptRoot 'vmware-runtime.psd1'))
+param([string]$RuntimeProfilePath = (Join-Path $PSScriptRoot '..\config\lab-runtime.psd1'))
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'

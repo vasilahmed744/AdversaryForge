@@ -84,6 +84,8 @@ Phase 4 network boundaries, LIN01 deployment model, and Linux secure baseline ar
 
 Phase 5 Active Directory design and Windows VM deployment boundaries are in [the AD foundation guide](docs/phase5-active-directory.md) and [identity architecture](docs/identity-architecture.md).
 
+For the current VMware Host-only DC01/WS01 operator commands, use [Windows lab quickstart](docs/windows-lab-quickstart.md).
+
 ## Safety and scope
 
 All people, systems, assets, documents, and values in this project are fictional. Phase 1 exposes PostgreSQL to no host port and contains no authentication bypasses, secrets exposure, footholds, or offensive tooling. Future exercise scenarios must remain individually feature-gated, validate their isolated lab boundary, and default to secure behaviour.

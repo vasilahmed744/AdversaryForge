@@ -44,6 +44,8 @@ See [identity architecture](identity-architecture.md), [AD inputs](../infra/acti
 
 ## Exact DC01 operator workflow
 
+The recommended minimal workflow is in [Windows lab quickstart](windows-lab-quickstart.md). `deploy-dc01.ps1` performs the guarded promotion stage; `complete-dc01.ps1` performs post-reboot DNS, directory, supported baseline GPO, and validation work.
+
 ```powershell
 # Run on the DC01 VMware VM from an elevated PowerShell session at the repository root.
 hostname

@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$RuntimeProfilePath = (Join-Path $PSScriptRoot 'vmware-runtime.psd1'),
+    [string]$RuntimeProfilePath = (Join-Path $PSScriptRoot '..\config\lab-runtime.psd1'),
     [securestring]$SafeModeAdministratorPassword
 )
 

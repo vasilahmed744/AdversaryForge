@@ -1,26 +1,16 @@
 [CmdletBinding()]
-param(
-    [string]$DomainName = 'ferrow.local',
-    [string]$DomainController = '10.10.20.10'
-)
-
+param([string]$RuntimeProfilePath = (Join-Path $PSScriptRoot '..\config\lab-runtime.psd1'), [switch]$NoRestart)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '..\powershell\common\AdversaryForge.Common.psm1') -Force
-
-Test-AfAdministrator
-Assert-AfHostname -ExpectedHostname 'WS01'
-if (-not (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -eq '10.10.20.20' })) {
-    throw 'Refusing domain join: WS01 must first have the expected static address 10.10.20.20.'
-}
-$adapter = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | Select-Object -First 1
+$profile = Import-AfRuntimeProfile -Path $RuntimeProfilePath
+Test-AfAdministrator; Assert-AfHostname -ExpectedHostname $profile.WS01.Hostname
+$adapter = Get-NetAdapter | Where-Object Status -eq 'Up' | Select-Object -First 1
 if (-not $adapter) { throw 'No active network adapter was found.' }
-Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses $DomainController
-if (-not (Resolve-DnsName "dc01.$DomainName" -Server $DomainController -ErrorAction SilentlyContinue)) {
-    throw "DNS validation failed for dc01.$DomainName using $DomainController."
-}
-if (-not (Test-Connection -ComputerName "dc01.$DomainName" -Count 1 -Quiet)) {
-    throw 'DC01 connectivity validation failed.'
-}
-$credential = Get-Credential -Message "Enter an authorized $DomainName domain-join credential"
-Add-Computer -DomainName $DomainName -Server "dc01.$DomainName" -Credential $credential -Restart -Force
+$address = Get-NetIPAddress -InterfaceIndex $adapter.ifIndex -AddressFamily IPv4 | Where-Object { $_.PrefixOrigin -eq 'Manual' -and $_.PrefixLength -eq $profile.WS01.PrefixLength } | Select-Object -First 1
+if (-not $address -or $address.IPAddress -eq $profile.DC01.IPv4Address) { throw 'WS01 requires a unique static IPv4 address on the VMware host-only subnet.' }
+Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses $profile.DC01.DnsServer
+if (-not (Resolve-DnsName "dc01.$($profile.DomainName)" -Server $profile.DC01.DnsServer -ErrorAction SilentlyContinue)) { throw 'DC01 DNS resolution failed.' }
+$credential = Get-Credential -Message "Enter an authorized $($profile.DomainName) domain-join credential"
+Add-Computer -DomainName $profile.DomainName -Server "dc01.$($profile.DomainName)" -Credential $credential -Force
+if (-not $NoRestart) { Restart-Computer -Force }

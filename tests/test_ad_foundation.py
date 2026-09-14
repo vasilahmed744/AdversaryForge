@@ -56,11 +56,15 @@ def test_guarded_windows_scripts_and_ad_documents_exist() -> None:
     root = repository_root().parent
     expected = [
         root / "windows/dc01/install-ad.ps1",
-        root / "windows/dc01/vmware-runtime.psd1",
+        root / "windows/config/lab-runtime.psd1",
+        root / "windows/dc01/deploy-dc01.ps1",
+        root / "windows/dc01/complete-dc01.ps1",
         root / "windows/dc01/configure-dns.ps1",
         root / "windows/dc01/provision-directory.ps1",
         root / "windows/dc01/validate-dc.ps1",
         root / "windows/ws01/join-domain.ps1",
+        root / "windows/ws01/deploy-ws01.ps1",
+        root / "windows/ws01/validate-all.ps1",
         root / "windows/ws01/validate-workstation.ps1",
         root / "windows/powershell/common/AdversaryForge.Common.psm1",
         root / "windows/powershell/validation/validate-directory.ps1",
@@ -76,7 +80,7 @@ def test_guarded_windows_scripts_and_ad_documents_exist() -> None:
     assert "Read-Host" in install_script
     assert "Import-AfRuntimeProfile" in install_script
     assert "Assert-AfIPv4Configuration" in install_script
-    assert "Assert-AfHostname -ExpectedHostname 'WS01'" in join_script
+    assert "Assert-AfHostname -ExpectedHostname $profile.WS01.Hostname" in join_script
     assert "Get-Credential" in join_script
 
 
@@ -93,7 +97,7 @@ def test_ad_source_does_not_contain_plaintext_password_assignment() -> None:
 
 def test_vmware_runtime_profile_is_non_secret_and_matches_dc01_lab() -> None:
     root = repository_root().parent
-    profile = (root / "windows/dc01/vmware-runtime.psd1").read_text(encoding="utf-8")
+    profile = (root / "windows/config/lab-runtime.psd1").read_text(encoding="utf-8")
 
     assert "192.168.210.133" in profile
     assert "PrefixLength = 24" in profile
