@@ -1,0 +1,4 @@
+name,role,ipv4_address,ou_path,dns_server,phase_status
+DC01,Domain Controller and DNS,10.10.20.10,Servers,Self,planned-phase-5
+WS01,Domain-joined employee workstation,10.10.20.20,Workstations,10.10.20.10,planned-phase-5
+LIN01,Internal engineering server,10.10.20.30,Servers,10.10.20.10,phase-4-integration-model

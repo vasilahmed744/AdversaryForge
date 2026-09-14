@@ -10,7 +10,7 @@ Do not test systems without explicit authorization.
 
 ## Current status
 
-This repository implements a stable Phase 1 foundation, a secure **Phase 2 enterprise application**, an explicit, disabled-by-default **Phase 3 scenario framework**, and Phase 4 Linux/network segmentation:
+This repository implements a stable Phase 1 foundation, a secure **Phase 2 enterprise application**, an explicit, disabled-by-default **Phase 3 scenario framework**, Phase 4 Linux/network segmentation, and a Phase 5 Active Directory deployment foundation:
 
 - A professional responsive corporate website behind Nginx
 - A FastAPI public API and required `/health` contract
@@ -21,6 +21,7 @@ This repository implements a stable Phase 1 foundation, a secure **Phase 2 enter
 - Argon2 authentication, opaque server-side sessions, RBAC, projects, documents, and audit logging
 - Lab-only scenario registry with controlled Web/API validation paths; all flags default to secure mode
 - Internal-only LIN01 engineering catalogue, non-root container runtime, protected synthetic business asset, and guarded Ubuntu baseline scripts
+- Guarded DC01/WS01 PowerShell deployment, synthetic AD object inputs, DNS/GPO/telemetry plans, and no enabled AD weakness
 
 Active Directory, controlled vulnerabilities, attack-path execution, SIEM integration, and reporting scenarios are intentionally deferred to later phases.
 
@@ -80,6 +81,8 @@ Phase 2 authentication, RBAC, API, employee-portal, and audit details are in [th
 Phase 3 scenario controls, mappings, telemetry, and validation workflow are in [the security scenario guide](docs/phase3-security-scenarios.md).
 
 Phase 4 network boundaries, LIN01 deployment model, and Linux secure baseline are in [the Linux infrastructure guide](docs/phase4-linux-infrastructure.md), [network design](docs/network-design.md), and [network access policy](docs/network-access-policy.md).
+
+Phase 5 Active Directory design and Windows VM deployment boundaries are in [the AD foundation guide](docs/phase5-active-directory.md) and [identity architecture](docs/identity-architecture.md).
 
 ## Safety and scope
 

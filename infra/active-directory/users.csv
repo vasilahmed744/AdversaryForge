@@ -1,9 +1,26 @@
-username,display_name,department,role,phase_status
-a.rahman,Aisha Rahman,Engineering,manager,planned-phase-5
-emma.hart,Emma Hart,HR,hr,planned-phase-5
-michael.ross,Michael Ross,Finance,finance,planned-phase-5
-linda.chen,Linda Chen,Engineering,engineer,planned-phase-5
-daniel.price,Daniel Price,IT,it_admin,planned-phase-5
-sarah.miller,Sarah Miller,Research,employee,planned-phase-5
-svc_web,Synthetic Web Service,IT,service_account,planned-phase-5
-svc_backup,Synthetic Backup Service,IT,service_account,planned-phase-5
+username,given_name,surname,display_name,department,title,email,ou_path,manager_username,enabled
+a.rahman,Aisha,Rahman,Aisha Rahman,Engineering,Engineering Program Manager,a.rahman@ferrow.local,"Users/Engineering",arthur.hughes,true
+emma.hart,Emma,Hart,Emma Hart,HR,People Operations Partner,emma.hart@ferrow.local,"Users/HR",arthur.hughes,true
+michael.ross,Michael,Ross,Michael Ross,Finance,Director of Finance,michael.ross@ferrow.local,"Users/Finance",arthur.hughes,true
+linda.chen,Linda,Chen,Linda Chen,Engineering,Robotics Systems Engineer,linda.chen@ferrow.local,"Users/Engineering",a.rahman,true
+daniel.price,Daniel,Price,Daniel Price,IT,Infrastructure Analyst,daniel.price@ferrow.local,"Users/IT",ethan.clarke,true
+sarah.miller,Sarah,Miller,Sarah Miller,Research,Research Scientist,sarah.miller@ferrow.local,"Users/Research",zoe.martin,true
+noah.bennett,Noah,Bennett,Noah Bennett,Operations,Operations Manager,noah.bennett@ferrow.local,"Users/Operations",arthur.hughes,true
+maya.patel,Maya,Patel,Maya Patel,Engineering,Product Security Engineer,maya.patel@ferrow.local,"Users/Engineering",a.rahman,true
+olivia.wright,Olivia,Wright,Olivia Wright,Finance,Financial Planning Analyst,olivia.wright@ferrow.local,"Users/Finance",michael.ross,true
+ethan.clarke,Ethan,Clarke,Ethan Clarke,IT,Service Delivery Lead,ethan.clarke@ferrow.local,"Users/IT",arthur.hughes,true
+zoe.martin,Zoe,Martin,Zoe Martin,Research,Research Operations Lead,zoe.martin@ferrow.local,"Users/Research",arthur.hughes,true
+henry.adams,Henry,Adams,Henry Adams,Engineering,Industrial Systems Architect,henry.adams@ferrow.local,"Users/Engineering",a.rahman,true
+isla.wilson,Isla,Wilson,Isla Wilson,HR,Talent Development Manager,isla.wilson@ferrow.local,"Users/HR",emma.hart,true
+leo.turner,Leo,Turner,Leo Turner,Operations,Plant Automation Specialist,leo.turner@ferrow.local,"Users/Operations",noah.bennett,true
+nora.khan,Nora,Khan,Nora Khan,Management,Enterprise Risk Manager,nora.khan@ferrow.local,"Users/Management",arthur.hughes,true
+samuel.green,Samuel,Green,Samuel Green,IT,Platform Engineer,samuel.green@ferrow.local,"Users/IT",ethan.clarke,true
+grace.lee,Grace,Lee,Grace Lee,Engineering,Controls Engineer,grace.lee@ferrow.local,"Users/Engineering",a.rahman,true
+jack.evans,Jack,Evans,Jack Evans,Finance,Procurement Analyst,jack.evans@ferrow.local,"Users/Finance",michael.ross,true
+ruby.moore,Ruby,Moore,Ruby Moore,HR,Learning Specialist,ruby.moore@ferrow.local,"Users/HR",emma.hart,true
+theo.brooks,Theo,Brooks,Theo Brooks,Operations,Field Operations Planner,theo.brooks@ferrow.local,"Users/Operations",noah.bennett,true
+ivy.cooper,Ivy,Cooper,Ivy Cooper,Research,Applied Robotics Researcher,ivy.cooper@ferrow.local,"Users/Research",zoe.martin,true
+arthur.hughes,Arthur,Hughes,Arthur Hughes,Management,Chief Technology Officer,arthur.hughes@ferrow.local,"Users/Management",,true
+mia.scott,Mia,Scott,Mia Scott,Engineering,Quality Systems Engineer,mia.scott@ferrow.local,"Users/Engineering",a.rahman,true
+caleb.ward,Caleb,Ward,Caleb Ward,IT,Network Services Engineer,caleb.ward@ferrow.local,"Users/IT",ethan.clarke,true
+elena.diaz,Elena,Diaz,Elena Diaz,Management,Corporate Communications Lead,elena.diaz@ferrow.local,"Users/Management",arthur.hughes,true

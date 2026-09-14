@@ -66,6 +66,8 @@ services:
       - ./api:/app:ro
       - ../../tests:/tests:ro
       - ./docker-compose.yml:/compose/docker-compose.yml:ro
+      - ../active-directory:/ad:ro
+      - ../windows:/windows:ro
     depends_on:
       db:
         condition: service_healthy

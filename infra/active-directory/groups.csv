@@ -1,10 +1,12 @@
-group_name,description,phase_status
-Engineering-Team,Engineering department access group,planned-phase-5
-Research-Team,Research department access group,planned-phase-5
-Finance-Team,Finance department access group,planned-phase-5
-HR-Team,Human resources access group,planned-phase-5
-IT-Support,IT support access group,planned-phase-5
-Server-Operators,Server operations access group,planned-phase-5
-Backup-Operators,Backup operations access group,planned-phase-5
-Remote-Access,Remote access entitlement group,planned-phase-5
-Application-Admins,Application administration group,planned-phase-5
+group_name,scope,category,description,managed_by
+GG-Engineering,Global,Security,Engineering department resource access,a.rahman
+GG-Research,Global,Security,Research department resource access,zoe.martin
+GG-Finance,Global,Security,Finance department resource access,michael.ross
+GG-HR,Global,Security,Human resources department resource access,emma.hart
+GG-Operations,Global,Security,Operations department resource access,noah.bennett
+GG-IT-Support,Global,Security,Delegated endpoint support role,ethan.clarke
+GG-Application-Admins,Global,Security,Application administration entitlement,arthur.hughes
+GG-Server-Operators,Global,Security,Approved server operations entitlement,ethan.clarke
+GG-Backup-Operators,Global,Security,Approved backup operations entitlement,ethan.clarke
+GG-Remote-Access,Global,Security,Approved remote access entitlement,ethan.clarke
+GG-Engineering-Aurora,Global,Security,Project Aurora engineering authorization,a.rahman

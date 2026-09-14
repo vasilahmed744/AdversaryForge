@@ -17,5 +17,8 @@
 | Prevent LIN01 public exposure | No LIN01 `ports` entry; Nginx explicitly returns `404` for its namespace | Stack negative-route test and `docker inspect af-lin01` |
 | Limit LIN01 runtime privilege | Catalogue runs as non-root `ferrowapp`; protected asset is `0640` | `docker compose ... exec lin01 id` and `stat` |
 | Prepare Linux telemetry | LIN01 emits safe JSON request/catalogue events | `docker compose ... logs lin01` |
+| Protect AD deployment scope | Guarded DC01/WS01 scripts require exact hostname, expected local IP, elevation, and `ferrow.local` validation | PowerShell parser and repository checks; VM validation runbook |
+| Prevent AD credential commits | CSVs omit password/hash columns; scripts use secure prompts/credential dialog | `tests/test_ad_foundation.py` |
+| Design AD telemetry | GPO plan specifies verified Windows/AD event sources without claiming collection | `infra/active-directory/gpo-plan.md` review |
 
 SIEM forwarding, Windows/Linux telemetry, and detection rules remain later-phase work. Authentication, RBAC, application audit logging, and document authorization are implemented in Phase 2.

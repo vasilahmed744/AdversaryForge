@@ -13,12 +13,16 @@ This Phase 4 policy covers only the implemented Docker integration model. It is 
 | `af-nginx` / `af-web` | LIN01 | Any | Denied by network membership | No internal network attachment |
 | LIN01 | PostgreSQL | Any | Denied by network membership | Engineering catalogue has no database dependency |
 | Any host | PostgreSQL | Any | Denied | PostgreSQL has no host-published port |
+| WS01 / internal members | DC01 | DNS TCP/UDP 53, Kerberos 88, LDAP 389/636, SMB 445, RPC 135 + controlled dynamic RPC, NTP 123 | Allowed only within `AF-INTERNAL` | Domain join, authentication, directory, policy, and time services |
+| DMZ01 / external | DC01 or WS01 | LDAP, Kerberos, SMB, RPC, RDP, WinRM, DNS | Denied | Windows infrastructure is never publicly exposed |
 
 The catalogue intentionally does not expose an artifact-download endpoint. Phase 4 prepares a protected synthetic asset at LIN01; it does not create an external-to-internal attack path.
 
 ## Management access
 
 Compose administration occurs through local Docker Desktop commands. The intended Ubuntu LIN01 deployment allows administrator SSH only from a separately defined management segment; SSH is not represented or published in the container integration model. No management service is reachable through the public Nginx endpoint.
+
+In the full VM lab, RDP/WinRM management is restricted to an explicitly defined internal management path; it is not a broad internal allow rule. Domain join requires the Windows protocols shown above, including dynamic RPC negotiated after endpoint mapping. The exact restricted RPC range and host-firewall rule set should be chosen and validated by the operator for the isolated hypervisor network rather than copied to an external environment.
 
 ## Verification
 

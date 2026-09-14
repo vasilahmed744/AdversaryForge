@@ -17,3 +17,24 @@ Thumbs.db
 docker-compose.override.yml
 reports/screenshots/*
 !reports/screenshots/.gitkeep
+
+# Windows lab artifacts and credential material
+*.vhd
+*.vhdx
+*.vmdk
+*.vdi
+*.qcow2
+*.ova
+*.ovf
+*.kirbi
+*.ccache
+ntds.dit
+SAM
+SYSTEM
+SECURITY
+*.pfx
+*.p12
+*.cer
+*.crt
+*.rdp
+unattend.xml
