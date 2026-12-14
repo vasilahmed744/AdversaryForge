@@ -21,7 +21,7 @@ Do not use a container as an Active Directory substitute. Do not commit VM image
 | WS01 conceptual design | `10.10.20.20` | Windows 11 domain-joined employee workstation | DC01 (`10.10.20.10`) |
 | LIN01 | `10.10.20.30` | Existing internal Linux engineering service | DC01 for the full VM lab; container model remains separate |
 
-`10.10.20.0/24` remains the conceptual enterprise `AF-INTERNAL` design. The active VMware host-only runtime is `192.168.210.0/24`; its values are intentionally isolated in `infra/windows/dc01/vmware-runtime.psd1` and can be replaced locally for another lab. No LDAP/LDAPS, Kerberos, SMB, RPC, RDP, WinRM, or DNS service is published through the DMZ/host edge.
+`10.10.20.0/24` remains the conceptual enterprise `AF-INTERNAL` design. The active VMware host-only runtime is `192.168.210.0/24`; its values are intentionally isolated in `infra/windows/config/lab-runtime.psd1` and can be replaced locally for another lab. No LDAP/LDAPS, Kerberos, SMB, RPC, RDP, WinRM, or DNS service is published through the DMZ/host edge.
 
 ## DC01 procedure
 

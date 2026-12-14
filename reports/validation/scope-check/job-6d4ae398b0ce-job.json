@@ -1,0 +1,94 @@
+{
+  "assessment_id": "phase6-vertical-slice",
+  "audit_events": [
+    {
+      "actor": "sarah.miller",
+      "event": "authentication_succeeded",
+      "job_id": "job-6d4ae398b0ce",
+      "resource": "ferrow-web",
+      "result": "success",
+      "service": "adversaryforge-assessment",
+      "source": "127.0.0.1",
+      "timestamp": "2026-11-06T16:55:41.722707+00:00"
+    },
+    {
+      "actor": "assessment-operator",
+      "detail": "scope violation at step api_bola",
+      "event": "scope_violation_blocked",
+      "job_id": "job-6d4ae398b0ce",
+      "resource": "ferrow-api",
+      "result": "blocked",
+      "service": "adversaryforge-assessment",
+      "timestamp": "2026-11-06T16:55:41.722744+00:00"
+    },
+    {
+      "actor": "assessment-operator",
+      "detail": "prerequisite not completed: api_bola",
+      "event": "assessment_step_skipped",
+      "job_id": "job-6d4ae398b0ce",
+      "resource": "lin01",
+      "result": "skipped",
+      "service": "adversaryforge-assessment",
+      "timestamp": "2026-11-06T16:55:41.722762+00:00"
+    },
+    {
+      "actor": "assessment-operator",
+      "detail": "prerequisite not completed: lin01_catalogue",
+      "event": "assessment_step_skipped",
+      "job_id": "job-6d4ae398b0ce",
+      "resource": "aurora-document",
+      "result": "skipped",
+      "service": "adversaryforge-assessment",
+      "timestamp": "2026-11-06T16:55:41.722772+00:00"
+    },
+    {
+      "actor": "assessment-operator",
+      "detail": "slice is read-only; no lab system state was modified",
+      "event": "assessment_cleanup",
+      "job_id": "job-6d4ae398b0ce",
+      "result": "success",
+      "service": "adversaryforge-assessment",
+      "timestamp": "2026-11-06T16:55:41.722779+00:00"
+    }
+  ],
+  "completed_at": "2026-11-06T16:55:41.722782+00:00",
+  "created_at": "2026-11-06T16:55:41.722678+00:00",
+  "errors": [
+    "Target 'ferrow-api' is outside the authorized scope of assessment 'phase6-vertical-slice-scope-check'."
+  ],
+  "job_id": "job-6d4ae398b0ce",
+  "operator": "assessment-operator",
+  "status": "blocked",
+  "steps": [
+    {
+      "detail": "authenticated as sarah.miller",
+      "name": "web_entry",
+      "status": "completed",
+      "timestamp": "2026-11-06T16:55:41.722718+00:00"
+    },
+    {
+      "detail": "Target 'ferrow-api' is outside the authorized scope of assessment 'phase6-vertical-slice-scope-check'.",
+      "name": "api_bola",
+      "status": "blocked",
+      "timestamp": "2026-11-06T16:55:41.722739+00:00"
+    },
+    {
+      "detail": "prerequisite not completed: api_bola",
+      "name": "lin01_catalogue",
+      "status": "skipped",
+      "timestamp": "2026-11-06T16:55:41.722757+00:00"
+    },
+    {
+      "detail": "prerequisite not completed: lin01_catalogue",
+      "name": "aurora_metadata",
+      "status": "skipped",
+      "timestamp": "2026-11-06T16:55:41.722768+00:00"
+    },
+    {
+      "detail": "no lab state changed; nothing to reset",
+      "name": "cleanup",
+      "status": "completed",
+      "timestamp": "2026-11-06T16:55:41.722775+00:00"
+    }
+  ]
+}

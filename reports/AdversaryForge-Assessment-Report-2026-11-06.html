@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<title>AdversaryForge Assessment Report — 2026-11-06</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+th { background: #f0f0f0; }
+h1, h2 { border-bottom: 1px solid #ddd; padding-bottom: 0.3rem; }
+</style></head>
+<body>
+<h1>AdversaryForge Assessment Report</h1>
+<p><strong>Report date:</strong> 2026-11-06 &nbsp;|&nbsp; <strong>Job:</strong> <code>job-77f9c0dc0891</code> &nbsp;|&nbsp; <strong>Status:</strong> completed</p>
+<h2>Executive summary</h2>
+<p>This authorized, lab-only assessment validated 1 finding(s) across the Phase 6 vertical slice, with 4 detection(s) fired by the Phase 7 rule set. The headline finding is: BOLA (API-001): unauthorized document metadata returned for project-aurora-overview.pdf to a non-member user. No document content was accessed, downloaded, or exfiltrated; all checks were metadata-only against synthetic lab data.</p>
+<h2>Scope</h2>
+<p><strong>Operator:</strong> assessment-operator<br>
+<strong>Targets:</strong> ferrow-web, ferrow-api, lin01<br>
+<strong>Scenarios:</strong> API-001 (enabled only inside this slice)<br>
+<strong>Out of scope:</strong> dc01 (live AD not proven), ws01 (deferred), any non-lab system</p>
+<h2>Methodology</h2>
+<p>Authorized, safe, non-destructive checks only, over the Phase 6 vertical slice: web entry, API-001 BOLA document-metadata check, LIN01 catalogue metadata, and a read-only Project Aurora prototype metadata check. Synthetic lab data only. Detections from the Phase 7 rule set were evaluated over the emitted audit events, and the Phase 8 purple-team harness validated expected vs. actual detections against a benign baseline.</p>
+<h2>Assets</h2>
+<table><tr><th>Asset</th><th>Name</th><th>Status</th></tr><tr><td><code>ferrow-web</code></td><td>Ferrow Dynamics corporate portal</td><td>active</td></tr><tr><td><code>ferrow-api</code></td><td>Ferrow Dynamics enterprise API</td><td>active</td></tr><tr><td><code>lin01</code></td><td>LIN01 internal engineering catalogue</td><td>active</td></tr><tr><td><code>aurora-document</code></td><td>Project Aurora Prototype (synthetic)</td><td>active (metadata only)</td></tr><tr><td><code>dc01</code></td><td>DC01 domain controller</td><td>planned — not assessed</td></tr><tr><td><code>ws01</code></td><td>WS01 workstation</td><td>planned — not assessed</td></tr></table>
+<h2>Attack path</h2>
+<ol><li>web_entry — authorized web entry as sarah.miller (Research)</li><li>api_bola — API-001 BOLA: Aurora overview metadata to a non-member</li><li>lin01_catalogue — internal catalogue metadata (download_available=false)</li><li>aurora_metadata — prototype metadata read-only (download_available=false)</li></ol>
+<h2>Validated findings</h2>
+<table><tr><th>Severity</th><th>Finding</th><th>Asset</th><th>CWE</th><th>OWASP</th><th>MITRE</th><th>Business impact</th><th>Evidence</th><th>Remediation</th></tr><tr><td>high</td><td>BOLA (API-001): unauthorized document metadata returned for project-aurora-overview.pdf to a non-member user.</td><td>ferrow-api</td><td>CWE-639: Authorization Bypass Through User-Controlled Key</td><td>OWASP API1:2023 Broken Object Level Authorization</td><td>T1213: Data from Information Repositories</td><td>Material business risk: unauthorized access to restricted information or a control bypass.</td><td>scenario_access_granted audit event, scenario_id=API-001, actor=sarah.miller (not a Project Aurora member), document=project-aurora-overview.pdf. Metadata only; no content returned.</td><td>Require the shared object-level authorization check on every document retrieval path.</td></tr></table>
+<h2>Detections fired</h2>
+<ul><li><strong>DET-API-001</strong> — Broken Object-Level Authorization — unauthorized document metadata returned (severity high, MITRE T1213: Data from Information Repositories, event <code>scenario_access_granted</code>)</li><li><strong>DET-SIEM-001</strong> — Simulated scenario activity observed (any scenario audit event) (severity high, MITRE T1213: Data from Information Repositories, event <code>scenario_access_granted</code>)</li><li><strong>DET-LIN-001</strong> — Internal engineering catalogue accessed (LIN01) (severity medium, MITRE T1213: Data from Information Repositories, event <code>engineering_catalogue_access</code>)</li><li><strong>DET-LIN-002</strong> — Internal catalogue HTTP request completed (LIN01) (severity low, MITRE T1083: File and Directory Discovery, event <code>request_completed</code>)</li></ul>
+<h2>Purple-team validation (Phase 8)</h2>
+<p>True positives: 4 | False positives: 0 | False negatives: 0<br>
+Benign baseline detections: 0<br>
+Scope enforcement passed: True<br>
+Overall validation passed: True</p>
+<h2>Retest</h2>
+<p>Re-run the Phase 6 slice after remediation: the API-001 finding must no longer reproduce (document request denied with an authorization_denied audit event), and the Phase 8 harness must report zero false negatives on the remaining rules.</p>
+<h2>Limits</h2>
+<p>Lab-only, synthetic data. Live DC01 promotion / ferrow.local / WS01 join NOT proven here. Docker 10.10.20.0/24 and VMware 192.168.210.0/24 are unconnected networks. FastAPI stack tests require Docker + pytest on the operator machine. Wazuh is not installed or integrated here; Phase 7 rules are evaluated by the stdlib evaluator only.</p>
+<p>Audit events recorded: 6.</p>
+</body>
+</html>

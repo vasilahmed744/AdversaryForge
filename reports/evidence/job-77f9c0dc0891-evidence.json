@@ -1,0 +1,65 @@
+{
+  "job_id": "job-77f9c0dc0891",
+  "records": [
+    {
+      "asset": "ferrow-web",
+      "cwe": null,
+      "finding": "Authorized web entry as synthetic operator sarah.miller (Research).",
+      "job_id": "job-77f9c0dc0891",
+      "mitre": null,
+      "owasp": null,
+      "proof": "authentication_succeeded audit event; no credentials recorded.",
+      "record_id": "job-77f9c0dc0891-ev-001",
+      "scenario_id": null,
+      "severity": "info",
+      "step": "web_entry",
+      "timestamp": "2026-11-06T16:55:41.721848+00:00",
+      "validation_state": "validated"
+    },
+    {
+      "asset": "ferrow-api",
+      "cwe": "CWE-639: Authorization Bypass Through User-Controlled Key",
+      "finding": "BOLA (API-001): unauthorized document metadata returned for project-aurora-overview.pdf to a non-member user.",
+      "job_id": "job-77f9c0dc0891",
+      "mitre": "T1213: Data from Information Repositories",
+      "owasp": "OWASP API1:2023 Broken Object Level Authorization",
+      "proof": "scenario_access_granted audit event, scenario_id=API-001, actor=sarah.miller (not a Project Aurora member), document=project-aurora-overview.pdf. Metadata only; no content returned.",
+      "record_id": "job-77f9c0dc0891-ev-002",
+      "scenario_id": "API-001",
+      "severity": "high",
+      "step": "api_bola",
+      "timestamp": "2026-11-06T16:55:41.721898+00:00",
+      "validation_state": "validated"
+    },
+    {
+      "asset": "lin01",
+      "cwe": null,
+      "finding": "Internal engineering catalogue reachable from the authorized path; metadata only, download_available=false.",
+      "job_id": "job-77f9c0dc0891",
+      "mitre": null,
+      "owasp": null,
+      "proof": "Catalogue listing: 3 projects, 1 document(s), download_available=false. No document content accessed.",
+      "record_id": "job-77f9c0dc0891-ev-003",
+      "scenario_id": null,
+      "severity": "low",
+      "step": "lin01_catalogue",
+      "timestamp": "2026-11-06T16:55:41.721928+00:00",
+      "validation_state": "validated"
+    },
+    {
+      "asset": "aurora-document",
+      "cwe": null,
+      "finding": "Project Aurora prototype metadata checked read-only; download_available=false.",
+      "job_id": "job-77f9c0dc0891",
+      "mitre": null,
+      "owasp": null,
+      "proof": "PDF version 1.4, size 768 bytes, pages 1, download_available=false. Header bytes only; document content never read or copied.",
+      "record_id": "job-77f9c0dc0891-ev-004",
+      "scenario_id": null,
+      "severity": "info",
+      "step": "aurora_metadata",
+      "timestamp": "2026-11-06T16:55:41.722047+00:00",
+      "validation_state": "validated"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "job_id": "job-6d4ae398b0ce",
+  "records": [
+    {
+      "asset": "ferrow-web",
+      "cwe": null,
+      "finding": "Authorized web entry as synthetic operator sarah.miller (Research).",
+      "job_id": "job-6d4ae398b0ce",
+      "mitre": null,
+      "owasp": null,
+      "proof": "authentication_succeeded audit event; no credentials recorded.",
+      "record_id": "job-6d4ae398b0ce-ev-001",
+      "scenario_id": null,
+      "severity": "info",
+      "step": "web_entry",
+      "timestamp": "2026-11-06T16:55:41.722713+00:00",
+      "validation_state": "validated"
+    },
+    {
+      "asset": "ferrow-api",
+      "cwe": null,
+      "finding": "Step blocked: out-of-scope target or scenario for 'api_bola'.",
+      "job_id": "job-6d4ae398b0ce",
+      "mitre": null,
+      "owasp": null,
+      "proof": "ScopeViolation recorded in job job-6d4ae398b0ce; step not executed.",
+      "record_id": "job-6d4ae398b0ce-ev-002",
+      "scenario_id": null,
+      "severity": "info",
+      "step": "api_bola",
+      "timestamp": "2026-11-06T16:55:41.722749+00:00",
+      "validation_state": "blocked"
+    }
+  ]
+}

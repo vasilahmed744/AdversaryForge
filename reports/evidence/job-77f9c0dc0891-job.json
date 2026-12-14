@@ -1,0 +1,108 @@
+{
+  "assessment_id": "phase6-vertical-slice",
+  "audit_events": [
+    {
+      "actor": "sarah.miller",
+      "event": "authentication_succeeded",
+      "job_id": "job-77f9c0dc0891",
+      "resource": "ferrow-web",
+      "result": "success",
+      "service": "adversaryforge-assessment",
+      "source": "127.0.0.1",
+      "timestamp": "2026-11-06T16:55:41.721840+00:00"
+    },
+    {
+      "actor": "sarah.miller",
+      "event": "scenario_access_granted",
+      "job_id": "job-77f9c0dc0891",
+      "resource": "document",
+      "resource_id": "project-aurora-overview.pdf",
+      "result": "simulated",
+      "scenario_id": "API-001",
+      "service": "adversaryforge-assessment",
+      "source": "127.0.0.1",
+      "timestamp": "2026-11-06T16:55:41.721892+00:00"
+    },
+    {
+      "actor": "network_service",
+      "event": "engineering_catalogue_access",
+      "host": "LIN01",
+      "job_id": "job-77f9c0dc0891",
+      "resource": "engineering_catalogue",
+      "result": "success",
+      "service": "adversaryforge-assessment",
+      "source": "10.10.20.10",
+      "timestamp": "2026-11-06T16:55:41.721917+00:00"
+    },
+    {
+      "event": "request_completed",
+      "host": "LIN01",
+      "job_id": "job-77f9c0dc0891",
+      "method": "GET",
+      "path": "/v1/catalogue",
+      "result": "success",
+      "service": "adversaryforge-assessment",
+      "source": "10.10.20.10",
+      "status_code": 200,
+      "timestamp": "2026-11-06T16:55:41.721922+00:00"
+    },
+    {
+      "actor": "assessment-operator",
+      "download_available": false,
+      "event": "document_metadata_checked",
+      "host": "LIN01",
+      "job_id": "job-77f9c0dc0891",
+      "resource": "aurora-document",
+      "result": "success",
+      "service": "adversaryforge-assessment",
+      "timestamp": "2026-11-06T16:55:41.722040+00:00"
+    },
+    {
+      "actor": "assessment-operator",
+      "detail": "slice is read-only; no lab system state was modified",
+      "event": "assessment_cleanup",
+      "job_id": "job-77f9c0dc0891",
+      "result": "success",
+      "service": "adversaryforge-assessment",
+      "timestamp": "2026-11-06T16:55:41.722062+00:00"
+    }
+  ],
+  "completed_at": "2026-11-06T16:55:41.722066+00:00",
+  "created_at": "2026-11-06T16:55:41.721798+00:00",
+  "errors": [],
+  "job_id": "job-77f9c0dc0891",
+  "operator": "assessment-operator",
+  "status": "completed",
+  "steps": [
+    {
+      "detail": "authenticated as sarah.miller",
+      "name": "web_entry",
+      "status": "completed",
+      "timestamp": "2026-11-06T16:55:41.721874+00:00"
+    },
+    {
+      "detail": "BOLA finding validated",
+      "name": "api_bola",
+      "status": "completed",
+      "timestamp": "2026-11-06T16:55:41.721903+00:00"
+    },
+    {
+      "detail": "catalogue metadata read",
+      "name": "lin01_catalogue",
+      "status": "completed",
+      "timestamp": "2026-11-06T16:55:41.721933+00:00"
+    },
+    {
+      "detail": "metadata checked read-only",
+      "name": "aurora_metadata",
+      "status": "completed",
+      "timestamp": "2026-11-06T16:55:41.722052+00:00"
+    },
+    {
+      "detail": "no lab state changed; nothing to reset",
+      "name": "cleanup",
+      "status": "completed",
+      "timestamp": "2026-11-06T16:55:41.722057+00:00"
+    }
+  ]
+}

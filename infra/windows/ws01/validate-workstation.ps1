@@ -14,6 +14,8 @@ $result = [ordered]@{
     hostname = $env:COMPUTERNAME
     domain = $computerSystem.Domain
     secure_channel = (Test-ComputerSecureChannel -Verbose:$false)
-    dns_dc01 = (Resolve-DnsName "dc01.$DomainName" -Type A -ErrorAction Stop).IPAddress -contains '10.10.20.10'
+    dns_dc01 = (Resolve-DnsName "dc01.$DomainName" -Type A -ErrorAction Stop).IPAddress -contains '192.168.210.133'
+    # Runtime DC01 address from infra/windows/config/lab-runtime.psd1 (VMware host-only).
+    # The 10.10.20.0/24 addresses are the conceptual design only; do not use them here.
 }
 $result | ConvertTo-Json
